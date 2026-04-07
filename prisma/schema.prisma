@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CLIENTE
+  ATENDENTE
+  GERENTE
+}
+
+enum CanalPedido {
+  APP
+  TOTEM
+  BALCAO
+  PICKUP
+  WEB
+}
+
+enum StatusPedido {
+  AGUARDANDO_PAGAMENTO
+  PAGO
+  EM_PREPARO
+  PRONTO
+  ENTREGUE
+  CANCELADO
+}
+
+enum StatusPagamento {
+  APROVADO
+  RECUSADO
+}
+
+model User {
+  id            Int       @id @default(autoincrement())
+  nome          String
+  email         String    @unique
+  senhaHash     String
+  role          Role      @default(CLIENTE)
+  consentimento Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  pedidos       Pedido[]
+  fidelidade    Fidelidade?
+}
+
+model Unidade {
+  id        Int            @id @default(autoincrement())
+  nome      String
+  cidade    String
+  createdAt DateTime       @default(now())
+  estoques  Estoque[]
+  pedidos   Pedido[]
+}
+
+model Produto {
+  id         Int         @id @default(autoincrement())
+  nome       String
+  preco      Float
+  ativo      Boolean     @default(true)
+  createdAt  DateTime    @default(now())
+  estoques   Estoque[]
+  itensPedido ItemPedido[]
+}
+
+model Estoque {
+  id          Int      @id @default(autoincrement())
+  unidadeId   Int
+  produtoId   Int
+  quantidade  Int      @default(0)
+  updatedAt   DateTime @updatedAt
+  unidade     Unidade  @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  produto     Produto  @relation(fields: [produtoId], references: [id], onDelete: Cascade)
+
+  @@unique([unidadeId, produtoId])
+}
+
+model Pedido {
+  id             Int            @id @default(autoincrement())
+  clienteId      Int
+  unidadeId      Int
+  canalPedido    CanalPedido
+  status         StatusPedido   @default(AGUARDANDO_PAGAMENTO)
+  total          Float          @default(0)
+  pontosGerados  Int            @default(0)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  cliente        User           @relation(fields: [clienteId], references: [id])
+  unidade        Unidade        @relation(fields: [unidadeId], references: [id])
+  itens          ItemPedido[]
+  pagamento      Pagamento?
+  auditorias     AuditoriaLog[]
+}
+
+model ItemPedido {
+  id            Int      @id @default(autoincrement())
+  pedidoId      Int
+  produtoId     Int
+  quantidade    Int
+  precoUnitario Float
+  pedido        Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  produto       Produto  @relation(fields: [produtoId], references: [id])
+}
+
+model Pagamento {
+  id           Int             @id @default(autoincrement())
+  pedidoId     Int             @unique
+  metodo       String
+  status       StatusPagamento
+  payloadMock  String
+  createdAt    DateTime        @default(now())
+  pedido       Pedido          @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+}
+
+model Fidelidade {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @unique
+  saldoPontos  Int      @default(0)
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditoriaLog {
+  id         Int      @id @default(autoincrement())
+  pedidoId   Int?
+  userId     Int?
+  acao       String
+  detalhes   String
+  createdAt  DateTime @default(now())
+  pedido     Pedido?  @relation(fields: [pedidoId], references: [id], onDelete: SetNull)
+}

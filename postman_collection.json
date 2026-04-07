@@ -1,0 +1,139 @@
+{
+  "info": {
+    "name": "Raizes do Nordeste - BackEnd (Gabriel Matheus Rodrigues Vieira)",
+    "_postman_id": "e8dcff5d-9f85-4f43-9d34-dfe2a7dc7d10",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth - Login valido",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"cliente@raizes.com\",\n  \"senha\": \"Senha@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Auth - Login invalido",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"cliente@raizes.com\",\n  \"senha\": \"SenhaErrada\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Pedidos - sem token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/pedidos"
+      }
+    },
+    {
+      "name": "Pedidos - criar sem canalPedido (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{clienteToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/pedidos",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"unidadeId\": 1,\n  \"itens\": [{\"produtoId\":1,\"quantidade\":1}],\n  \"formaPagamento\":\"MOCK\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Pedidos - criar produto inexistente (404)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{clienteToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/pedidos",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\":\"APP\",\n  \"itens\": [{\"produtoId\":999,\"quantidade\":1}],\n  \"formaPagamento\":\"MOCK\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Pedidos - criar estoque insuficiente (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{clienteToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/pedidos",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\":\"TOTEM\",\n  \"itens\": [{\"produtoId\":1,\"quantidade\":999}],\n  \"formaPagamento\":\"MOCK\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Pedidos - criar valido (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{clienteToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/pedidos",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\":\"APP\",\n  \"itens\": [{\"produtoId\":1,\"quantidade\":2}],\n  \"formaPagamento\":\"MOCK\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Pagamentos - mock aprovado",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{gerenteToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/pagamentos/mock",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pedidoId\": {{pedidoId}},\n  \"aprovado\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "Pagamentos - mock recusado",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{gerenteToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/pagamentos/mock",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pedidoId\": {{pedidoIdRecusa}},\n  \"aprovado\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "Auditoria - cliente sem permissao (403)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{clienteToken}}" }],
+        "url": "{{baseUrl}}/auditoria"
+      }
+    }
+  ],
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:3001" }]
+}
